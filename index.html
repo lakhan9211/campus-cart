@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMPUS CART - Hostel Essentials</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="welcome">WELCOME</span>
+            <span class="brand-name">CAMPUS CART</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="cart.html">Cart<span class="cart-count">(0)</span></a></li>
+        </ul>
+        <div class="admin-icon" onclick="showAdminLogin()">
+            👤
+        </div>
+    </nav>
+
+    <!-- Home Page Content -->
+    <main class="home-container">
+        <div class="home-content">
+            <h1>WELCOME</h1>
+            <h2>CAMPUS CART</h2>
+            <button class="explore-btn" onclick="window.location.href='products.html'">
+                Explore Products
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 CAMPUS CART. All rights reserved.</p>
+    </footer>
+
+    <!-- Developer Info Icon -->
+    <div class="developer-info">
+        <div class="developer-tooltip" id="developerTooltip">
+            <h3>👨‍💻 About Developer</h3>
+            <div class="developer-info-item">
+                <span class="label">Name</span>
+                <span class="value">Lakhan Choudhary</span>
+            </div>
+            <div class="developer-info-item">
+                <span class="label">Branch</span>
+                <span class="value">CSE-AI</span>
+            </div>
+            <div class="developer-info-item">
+                <span class="label">Year</span>
+                <span class="value">1st Year</span>
+            </div>
+            <div class="developer-info-item">
+                <span class="label">Email</span>
+                <span class="value"><a href="mailto:lakhanchoudhary.work@gmail.com">lakhanchoudhary.work@gmail.com</a></span>
+            </div>
+            <div class="developer-info-item">
+                <span class="label">Phone</span>
+                <span class="value">9983033223</span>
+            </div>
+        </div>
+        <div class="developer-icon" onclick="toggleDeveloperInfo()" title="About Developer">
+            ℹ️
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="admin-modal" id="adminModal">
+        <div class="admin-modal-content">
+            <h2>Admin Access</h2>
+            <input type="password" id="adminPassword" placeholder="Enter Admin Password" onkeypress="handleAdminKeypress(event)">
+            <button onclick="verifyAdmin()">Login</button>
+            <p class="admin-error" id="adminError">Incorrect password. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- Success Message (Hidden by default) -->
+    <div class="success-message" id="successMessage" style="display: none;">
+        <div class="success-icon">✅</div>
+        <h2>Order Confirmed!</h2>
+        <p>Your order has been successfully placed.</p>
+        <button class="btn" onclick="closeSuccess()">Continue Shopping</button>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Admin Login Functions
+        function showAdminLogin() {
+            document.getElementById('adminModal').classList.add('active');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminError').style.display = 'none';
+            document.getElementById('adminPassword').focus();
+        }
+
+        function hideAdminLogin() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        function verifyAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            if (checkAdminPassword(password)) {
+                setAdminSession();
+                hideAdminLogin();
+                window.location.href = 'admin.html';
+            } else {
+                document.getElementById('adminError').style.display = 'block';
+            }
+        }
+
+        function handleAdminKeypress(event) {
+            if (event.key === 'Enter') {
+                verifyAdmin();
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('adminModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideAdminLogin();
+            }
+        });
+
+        // Close success message
+        function closeSuccess() {
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Check if we're returning from checkout success
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success') === 'true') {
+            document.getElementById('successMessage').style.display = 'block';
+        }
+
+        // Developer Info Toggle
+        function toggleDeveloperInfo() {
+            const tooltip = document.getElementById('developerTooltip');
+            tooltip.classList.toggle('active');
+        }
+
+        // Close developer tooltip when clicking outside
+        document.addEventListener('click', function(e) {
+            const developerInfo = document.querySelector('.developer-info');
+            const tooltip = document.getElementById('developerTooltip');
+            if (!developerInfo.contains(e.target) && tooltip.classList.contains('active')) {
+                tooltip.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
+

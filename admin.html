@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - CAMPUS CART</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="welcome">WELCOME</span>
+            <span class="brand-name">CAMPUS CART</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="cart.html">Cart<span class="cart-count">(0)</span></a></li>
+        </ul>
+        <button class="admin-logout" onclick="logoutAdmin()">Logout</button>
+    </nav>
+
+    <!-- Admin Panel Content -->
+    <main class="admin-container">
+        <div class="admin-header">
+            <h1>Admin Dashboard</h1>
+            <p>Manage all orders and customer details</p>
+        </div>
+
+        <div id="adminContent">
+            <!-- Orders will be dynamically loaded here -->
+        </div>
+    </main>
+
+    <!-- Complete Order Confirmation Modal -->
+    <div class="admin-modal" id="completeModal">
+        <div class="admin-modal-content" style="max-width: 350px;">
+            <h2>Complete Order?</h2>
+            <p style="margin-bottom: 24px; color: #666;">Has this order been completed and delivered to the student?</p>
+            <div style="display: flex; gap: 12px;">
+                <button id="confirmComplete" onclick="confirmCompleteOrder()" style="flex: 1; padding: 12px; background-color: #388e3c; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Yes - Complete</button>
+                <button id="cancelComplete" onclick="cancelCompleteOrder()" style="flex: 1; padding: 12px; background-color: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">No - Keep</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 CAMPUS CART. All rights reserved.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Check admin session
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!sessionStorage.getItem('adminLoggedIn')) {
+                window.location.href = 'index.html';
+                return;
+            }
+            renderOrders();
+        });
+
+        function renderOrders() {
+            const content = document.getElementById('adminContent');
+            loadOrders();
+            
+            if (orders.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h2>No Orders Yet</h2>
+                        <p>Orders placed by customers will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            content.innerHTML = `
+                <div class="orders-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Customer Name</th>
+                                <th>Contact</th>
+                                <th>Hostel Details</th>
+                                <th>Products</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map(order => `
+                                <tr>
+                                    <td><strong>${order.id}</strong></td>
+                                    <td>${order.date}</td>
+                                    <td>${order.customer.fullName}<br><small>Roll: ${order.customer.rollNumber}</small></td>
+                                    <td>${order.customer.phoneNumber}</td>
+                                    <td>
+                                        ${order.customer.hostelName}<br>
+                                        Room: ${order.customer.roomNumber}<br>
+                                        <small>${order.customer.hostelAddress}</small>
+                                    </td>
+                                    <td class="order-products">
+                                        ${order.items.map(item => `
+                                            <div>${item.image} ${item.name} x${item.quantity}</div>
+                                        `).join('')}
+                                    </td>
+                                    <td><strong>₹${order.total}</strong></td>
+                                    <td><span class="order-status">${order.status}</span></td>
+                                    <td>
+                                        <button onclick="completeOrder('${order.id}')" style="padding: 8px 16px; background-color: #2874f0; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Complete</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
+
